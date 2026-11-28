@@ -141,14 +141,31 @@
     position: relative;
     box-shadow: 0 0 0 1px rgba(201,162,101,0.5), 0 0 0 5px var(--cream);
   }
+  /* caption + CTA buttons sit over the bottom of the photo itself (inside
+     .frame) on a dark scrim, instead of their own cream strip below it —
+     the photo now fills the whole page, right down to the frame's edge */
+  .page .caption-stack,
+  .page-slot.right .face .caption-stack {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 34px 16px 14px;
+    background: linear-gradient(to top, rgba(16,11,7,0.82) 0%, rgba(16,11,7,0.5) 55%, rgba(16,11,7,0) 100%);
+  }
   .page .caption,
   .page-slot.right .face .caption {
-    margin-top: 12px;
+    margin: 0;
     font-family: 'Playfair Display', serif;
     font-style: italic;
     font-size: clamp(0.85rem, 1.6vw, 1.1rem);
-    color: #2b1d12;
+    color: var(--gold-soft);
     text-align: center;
+    text-shadow: 0 1px 5px rgba(0,0,0,0.6);
+  }
+  .page .caption-stack .overlay,
+  .page-slot.right .face .caption-stack .overlay {
+    position: static;
+    background: none;
+    padding: 0;
   }
 
   .page-slot.right .card {
@@ -277,7 +294,8 @@
     .book-cover { padding: 14px; }
     .pages-wrap { height: min(380px, 54vh); }
     .page, .page-slot.right .face { padding: 12px 10px 10px; }
-    .page .caption, .page-slot.right .face .caption { font-size: 0.74rem; margin-top: 8px; }
+    .page .caption, .page-slot.right .face .caption { font-size: 0.74rem; }
+    .page .caption-stack, .page-slot.right .face .caption-stack { padding: 24px 10px 10px; gap: 6px; }
     .spine { width: 10px; }
     /* the CTA pair no longer fits side by side at this width — stack them
        full-width instead of letting the longer label get clipped by the
@@ -382,7 +400,7 @@
           <span class="fr">${STRINGS.fr.checkAvail}</span><span class="en">${STRINGS.en.checkAvail}</span>
         </button>
       </div>`;
-    return `<div class="frame">${thumb}${overlay}</div><div class="caption"><span class="fr">${entry.catFr}</span><span class="en">${entry.catEn}</span></div>`;
+    return `<div class="frame">${thumb}<div class="caption-stack"><div class="caption"><span class="fr">${entry.catFr}</span><span class="en">${entry.catEn}</span></div>${overlay}</div></div>`;
   }
 
   function flattenForService(service) {
