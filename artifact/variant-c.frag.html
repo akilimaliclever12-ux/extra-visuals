@@ -166,6 +166,10 @@
      One continuous book object throughout: the closed cover sits in the
      same right-hand slot a page would, at the book's own size, and opens
      on the same scroll-driven hinge as every page turn after it. */
+  /* a plain <img> with object-fit here renders incorrectly in some
+     browsers once it sits inside a transform-style:preserve-3d element
+     (a known Chromium quirk) — a CSS background-image doesn't go through
+     that code path, so the cover photo is painted this way instead */
   .page-slot.right .cover-flap {
     position: absolute; inset: 0;
     transform-style: preserve-3d;
@@ -173,13 +177,14 @@
     will-change: transform;
     border-radius: 2px 10px 10px 2px;
     overflow: hidden;
-    background: linear-gradient(155deg, #2b2119, #16120d 55%, #0c0a08);
-    display: flex; align-items: center; justify-content: center;
     backface-visibility: hidden;
-  }
-  .page-slot.right .cover-flap img {
-    max-width: 88%; max-height: 88%; object-fit: contain;
-    filter: drop-shadow(0 20px 40px rgba(0,0,0,0.5));
+    box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+    background-image:
+      url('assets/cover-closed.webp'),
+      linear-gradient(155deg, #2b2119, #16120d 55%, #0c0a08);
+    background-repeat: no-repeat, no-repeat;
+    background-position: center, center;
+    background-size: 88% 88%, cover;
   }
   .cover-prompt {
     margin-top: 22px;
@@ -485,7 +490,6 @@
     coverLayer.className = 'cover-layer';
     const coverFlap = document.createElement('div');
     coverFlap.className = 'cover-flap';
-    coverFlap.innerHTML = `<img src="assets/cover-closed.webp" alt="Extra Visuals" />`;
     coverLayer.appendChild(coverFlap);
     rightSlot.appendChild(coverLayer);
     deck._coverFlap = coverFlap;
