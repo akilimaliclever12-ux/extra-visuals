@@ -153,7 +153,10 @@
     background: linear-gradient(155deg, #efe7d6, #e2d6ba);
   }
 
-  /* ---------- full-screen "closed book" intro ---------- */
+  /* ---------- full-screen "closed book" intro ----------
+     The cover swings open on the same hinge mechanic (perspective +
+     rotateY + backface-visibility) that powers every page turn in the
+     book itself, just played once on click instead of tied to scroll. */
   .cover-intro {
     position: fixed; inset: 0; z-index: 500;
     background: #0c0a08;
@@ -161,18 +164,33 @@
     gap: 28px;
     padding: 24px;
     cursor: pointer;
-    transition: opacity 0.6s ease, transform 0.6s ease;
+    perspective: 2400px;
+    transition: opacity 0.6s ease;
   }
-  .cover-intro.dismissed {
+  .cover-intro.fading {
     opacity: 0;
-    transform: scale(1.04);
     pointer-events: none;
   }
-  .cover-intro img {
+  .cover-flap {
     width: min(560px, 82vw);
     max-height: 68vh;
+    transform-style: preserve-3d;
+    transform-origin: left center;
+  }
+  .cover-flap img {
+    width: 100%; height: 100%;
     object-fit: contain;
     filter: drop-shadow(0 40px 70px rgba(0,0,0,0.65));
+    backface-visibility: hidden;
+    display: block;
+  }
+  @keyframes coverOpen {
+    0% { transform: rotateY(0deg); opacity: 1; }
+    55% { transform: rotateY(-95deg); opacity: 1; }
+    100% { transform: rotateY(-130deg); opacity: 0; }
+  }
+  .cover-flap.opening {
+    animation: coverOpen 0.9s cubic-bezier(0.4, 0, 0.2, 1) forwards;
   }
   .cover-intro .prompt {
     font-family: 'Playfair Display', serif;
@@ -181,7 +199,9 @@
     font-size: clamp(0.95rem, 2.2vw, 1.2rem);
     text-align: center;
     animation: coverPulse 1.8s ease-in-out infinite;
+    transition: opacity 0.2s ease;
   }
+  .cover-intro .prompt.hide { opacity: 0; }
   @keyframes coverPulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
 
   .shade-overlay {
@@ -275,8 +295,10 @@
 <body data-lang="fr" data-service="photography">
 
 <div class="cover-intro" id="coverIntro">
-  <img src="assets/cover.webp" alt="Extra Visuals" />
-  <div class="prompt">
+  <div class="cover-flap" id="coverFlap">
+    <img src="assets/cover-closed.webp" alt="Extra Visuals" />
+  </div>
+  <div class="prompt" id="coverPrompt">
     <span class="fr">Cliquez pour ouvrir le livre et découvrir nos réalisations</span>
     <span class="en">Click to open the book and see the work</span>
   </div>
@@ -322,12 +344,16 @@
 <script>
   (function coverIntroSetup() {
     const intro = document.getElementById('coverIntro');
+    const flap = document.getElementById('coverFlap');
+    const prompt = document.getElementById('coverPrompt');
     let dismissed = false;
     function dismiss() {
       if (dismissed) return;
       dismissed = true;
-      intro.classList.add('dismissed');
-      setTimeout(() => intro.remove(), 650);
+      prompt.classList.add('hide');
+      flap.classList.add('opening');
+      setTimeout(() => intro.classList.add('fading'), 350);
+      setTimeout(() => intro.remove(), 950);
     }
     intro.addEventListener('click', dismiss);
     window.addEventListener('scroll', dismiss, { once: true, passive: true });
