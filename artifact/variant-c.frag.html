@@ -540,6 +540,12 @@
       // only run it while still fully closed
       prompt.style.animation = coverLocal > 0.001 ? 'none' : '';
 
+      // while still closed, nothing of the inside should be visible at all —
+      // the left page fades in as the cover lifts, instead of sitting there
+      // blank from the very first frame (which read as "closed book resting
+      // on top of an already-open book")
+      deck._leftPage.style.opacity = inCoverPhase ? `${coverLocal}` : '1';
+
       // left page: blank ("inside front cover") until a page has actually settled
       let leftIdx = null;
       if (!inCoverPhase) {
