@@ -158,6 +158,12 @@
 
   .page-slot.right .card {
     position: absolute; inset: 0;
+    /* the shared .card rule in style.css sets a fixed width (min(420px, 82vw));
+       since inset:0 + an explicit width is over-constrained, CSS drops the
+       implied right:0 and keeps that fixed width, which let the card overflow
+       past the book's own (dynamically sized) edge — pin it back to the slot */
+    width: 100%;
+    height: 100%;
     transform-style: preserve-3d;
     transform-origin: left center;
     will-change: transform;
