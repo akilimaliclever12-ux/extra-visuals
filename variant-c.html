@@ -112,7 +112,14 @@
   }
   .page-slot { position: relative; height: 100%; }
   .page-slot.left { flex: 0 0 0%; } /* grows to 50% in JS as the book opens */
-  .page-slot.right { flex: 1 1 auto; perspective: 1800px; }
+  .page-slot.right { flex: 1 1 auto; }
+  /* the cover and the pages each get their own isolated 3D rendering
+     space, composited in plain 2D stacking order — sharing one
+     perspective between multiple rotating elements let the browser
+     depth-sort them by actual 3D position instead of trusting z-index,
+     which is what let a sliver of a page bleed through at the edges */
+  .page-slot.right .cards-layer { position: absolute; inset: 0; perspective: 1800px; }
+  .page-slot.right .cover-layer { position: absolute; inset: 0; perspective: 1800px; z-index: 999; }
 
   .page,
   .page-slot.right .face {
@@ -169,7 +176,6 @@
     transform-style: preserve-3d;
     transform-origin: left center;
     will-change: transform;
-    z-index: 999;
     border-radius: 2px 10px 10px 2px;
     overflow: hidden;
     background: linear-gradient(155deg, #2b2119, #16120d 55%, #0c0a08);
@@ -471,12 +477,19 @@
 
     const rightSlot = document.createElement('div');
     rightSlot.className = 'page-slot right';
-    flat.forEach((entry, i) => rightSlot.appendChild(buildCard(entry, i, n)));
 
+    const cardsLayer = document.createElement('div');
+    cardsLayer.className = 'cards-layer';
+    flat.forEach((entry, i) => cardsLayer.appendChild(buildCard(entry, i, n)));
+    rightSlot.appendChild(cardsLayer);
+
+    const coverLayer = document.createElement('div');
+    coverLayer.className = 'cover-layer';
     const coverFlap = document.createElement('div');
     coverFlap.className = 'cover-flap';
     coverFlap.innerHTML = `<img src="assets/cover-closed.webp" alt="Extra Visuals" />`;
-    rightSlot.appendChild(coverFlap);
+    coverLayer.appendChild(coverFlap);
+    rightSlot.appendChild(coverLayer);
     deck._coverFlap = coverFlap;
 
     pagesWrap.appendChild(leftSlot);
@@ -588,19 +601,6 @@
         const idx = Number(card.dataset.i);
         const shade = card.querySelector('.shade-overlay');
         const reveal = card.querySelector('.reveal-shadow');
-
-        if (inCoverPhase) {
-          // the cover-flap alone should be visible here — force every page
-          // fully hidden rather than trusting z-index/stacking to keep them
-          // covered, since elements sharing one 3D perspective context can
-          // depth-sort by actual rotation instead of paint order and let a
-          // sliver of the page behind bleed through at the edges
-          card.style.visibility = 'hidden';
-          card.style.pointerEvents = 'none';
-          if (shade) shade.style.opacity = '0';
-          if (reveal) reveal.style.opacity = '0';
-          return;
-        }
 
         if (idx < itemIdx) {
           card.style.transform = `rotateY(-180deg)`;
