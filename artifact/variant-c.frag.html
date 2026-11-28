@@ -587,6 +587,19 @@
         const shade = card.querySelector('.shade-overlay');
         const reveal = card.querySelector('.reveal-shadow');
 
+        if (inCoverPhase) {
+          // the cover-flap alone should be visible here — force every page
+          // fully hidden rather than trusting z-index/stacking to keep them
+          // covered, since elements sharing one 3D perspective context can
+          // depth-sort by actual rotation instead of paint order and let a
+          // sliver of the page behind bleed through at the edges
+          card.style.visibility = 'hidden';
+          card.style.pointerEvents = 'none';
+          if (shade) shade.style.opacity = '0';
+          if (reveal) reveal.style.opacity = '0';
+          return;
+        }
+
         if (idx < itemIdx) {
           card.style.transform = `rotateY(-180deg)`;
           card.style.pointerEvents = 'none';
